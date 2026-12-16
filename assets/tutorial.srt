@@ -157,28 +157,28 @@ In 51 of the 64 comparisons, routing
 improves or ties the original score.
 
 35
-00:01:58,461 --> 00:02:03,849
-The controller needs no extra samples or
-search calls. Across all calls,
+00:01:58,461 --> 00:02:03,544
+Routing requires no separate model call.
+Across the 64 settings,
 
 36
-00:02:03,849 --> 00:02:09,448
-the average completion token count falls
-slightly, by 0.12 percent.
+00:02:03,544 --> 00:02:09,448
+the mean number of generated tokens per
+question falls by 0.12 percent.
 
 37
-00:02:09,868 --> 00:02:14,111
-We also build a separate controller for
-each of four other backbones.
+00:02:09,868 --> 00:02:13,949
+We fit a separate controller for each of
+four more backbones.
 
 38
-00:02:14,111 --> 00:02:16,629
-With three candidates per question,
+00:02:13,949 --> 00:02:17,140
+Each model answers the same 800 questions,
 
 39
-00:02:16,629 --> 00:02:20,812
-all four improve on average across the
-same 800 questions.
+00:02:17,140 --> 00:02:20,812
+with three candidates per question in both
+conditions.
 
 40
 00:02:21,232 --> 00:02:25,928

@@ -50,7 +50,7 @@
       <div class="hero-copy">
         <p class="pill">Plug-and-Play Reasoning Router</p>
         <h1>LoTR: Logic-of-Thought Routing for Plug-and-Play Reasoning of LLMs</h1>
-        <p class="subtitle">A model can follow the same reasoning strategy while switching from planning to calculation. <strong>LoTR</strong> reads the current logic state and adjusts attention heads for the next step, with frozen model weights and no extra model calls.</p>
+        <p class="subtitle">A model can follow the same reasoning strategy while switching from planning to calculation. <strong>LoTR</strong> reads the current logic state and adjusts attention heads for the next step, with frozen model weights and no separate routing call.</p>
         <div class="author-hero">
           <p class="author-hero-names">
             Zhiren Gong<sup>1,2</sup>, Ming Xiao<sup>4</sup>, Chau Yuen<sup>3</sup>, Wei Yang Bryan Lim<sup>1</sup>
@@ -86,11 +86,11 @@
       <div class="hero-insight grid2">
       <article class="card">
         <h3>One controller, eight strategies</h3>
-        <p>On Llama 3.1 8B, LoTR raises the mean score from <strong>51.31 to 53.93</strong>. It improves or ties the original score in 51 of 64 comparisons at the same call budget.</p>
+        <p>On Llama 3.1 8B, LoTR raises the mean score from <strong>51.31 to 53.93</strong>. It improves or ties the original score in 51 of 64 comparisons under the same decoding budgets.</p>
       </article>
       <article class="card">
         <h3>Across model families</h3>
-        <p>We compile a controller for each backbone. On four shared tasks, Self-Consistency improves on average for Qwen2.5 14B, Mixtral 8×7B, Qwen3 32B and Llama 3.1 70B.</p>
+        <p>We compile a controller for each backbone. On the same four tasks, LoTR improves Self-Consistency in 10 of 16 model–task comparisons.</p>
       </article>
       </div>
     </section>
@@ -100,15 +100,15 @@
       <article><h3>10</h3><p>Benchmarks</p></article>
       <article><h3>8</h3><p>Reasoning paradigms</p></article>
       <article><h3>+5.11%</h3><p>Llama 8B relative gain</p></article>
-      <article><h3>−0.12%</h3><p>Llama 8B completion tokens</p></article>
+      <article><h3>−0.12%</h3><p>Llama 8B mean token use</p></article>
     </section>
 
     <section id="abstract" class="container section">
       <h2>Abstract</h2>
       <article class="card">
         <p>Reasoning has become a primary means of improving the problem-solving capabilities of Large Language Models (LLMs), with paradigms prescribing <em>external reasoning strategies</em> such as step-by-step, iterative revision, and search-and-sampling. However, while these paradigms guide how the model reasons, they rarely consider whether the model's <em>internal computation pathway</em> matches the evolving logic of each reasoning step.</p>
-        <p>We propose <em>Logic-of-Thought Routing</em> (LoTR), a lightweight plug-and-play reasoning module that strengthens existing reasoning paradigms through logic-conditioned internal pathway routing. Concretely, LoTR identifies dynamic logic states from the model's internal information transfer, couples them with attention-head pathway patterns offline, and uses a linear probe to infer the current logic-state mixture during reasoning. LoTR then mixes the cached patterns to route the next step without additional model calls or changes to the backbone weights.</p>
-        <p>We evaluate LoTR across 5 backbones, 10 benchmarks, and 8 reasoning paradigms. On Llama-3.1-8B, LoTR improves the mean score by 5.11% with 0.12% fewer completion tokens. The gains extend to all four additional backbones, including Qwen3-32B and Llama-3.1-70B.</p>
+        <p>We propose <em>Logic-of-Thought Routing</em> (LoTR), a lightweight plug-and-play reasoning module that strengthens existing reasoning paradigms through logic-conditioned internal pathway routing. Concretely, LoTR identifies dynamic logic states from the model's internal information transfer, couples them with attention-head pathway patterns offline, and uses a linear probe to infer the current logic-state mixture during reasoning. LoTR mixes cached patterns so the frozen model can adapt its pathway to each step of the prescribed strategy without a separate routing call.</p>
+        <p>We evaluate LoTR across 5 backbones, 10 benchmarks, and 8 reasoning paradigms. On Llama-3.1-8B, LoTR improves the mean score by 5.11% with 0.12% fewer completion tokens on average. We also test transfer to four more backbones, including dense and mixture-of-experts models up to 70B.</p>
       </article>
     </section>
 
@@ -184,8 +184,8 @@
         </div>
         <div class="llv-stats">
           <div class="llv-stat"><div class="big"><span class="t">+2.62</span> pts</div><div class="lab">mean score gain on Llama 8B</div></div>
-          <div class="llv-stat"><div class="big"><span class="p">−0.12%</span> tokens</div><div class="lab">change in total completion tokens</div></div>
-          <div class="llv-stat"><div class="big">plug<span style="color:#7f8ca6">·</span>and<span style="color:#7f8ca6">·</span>play</div><div class="lab">frozen weights, no extra model calls</div></div>
+          <div class="llv-stat"><div class="big"><span class="p">−0.12%</span> tokens</div><div class="lab">mean tokens per question</div></div>
+          <div class="llv-stat"><div class="big">plug<span style="color:#7f8ca6">·</span>and<span style="color:#7f8ca6">·</span>play</div><div class="lab">frozen weights, no separate routing call</div></div>
         </div>
         <div class="llv-controls"><button id="llvToggle" type="button">Pause</button><button id="llvNext" type="button">Next step →</button></div>
         <p class="llv-cap">This illustration uses the first ten heads of the last four layers from the <a href="https://github.com/GongZhiren/LoTR/tree/main/artifacts/paper-v1/llama_3_1_8b">Llama 8B controller</a>. The example assigns each step six illustrative weights shared across these layers. Darker cells show stronger attenuation. During generation, each layer has its own probe.</p>
@@ -214,11 +214,11 @@
       <div class="grid2">
         <figure class="card figure-card">
           <img src="./assets/logicstate_paradigm_trajectories_pca2_grid.png" alt="Logic states across reasoning paradigms" data-full="./assets/logicstate_paradigm_trajectories_pca2_grid.png" loading="lazy">
-          <figcaption>Different reasoning paradigms occupy different regions and transition patterns over the same latent logic-state space.</figcaption>
+          <figcaption>Different reasoning strategies trace distinct paths through a shared state space. Thin lines show individual traces and thick lines summarize each strategy.</figcaption>
         </figure>
         <figure class="card figure-card">
           <img src="./assets/k6_state_by_paradigm.png" alt="Logic-state occupancy by paradigm (K=6)" data-full="./assets/k6_state_by_paradigm.png" loading="lazy">
-          <figcaption>Cross-paradigm recurrence of the six logic states — each row shows how one state's readouts split across the eight paradigms; every state recurs under at least four of them.</figcaption>
+          <figcaption>Each row shows how a state’s readouts are distributed across the eight strategies. Every state occurs under at least four strategies. Shares below 1% are marked &lt;1 when positive.</figcaption>
         </figure>
       </div>
 
@@ -267,10 +267,10 @@
           <table class="wide-table compact">
             <thead><tr><th scope="col">Backbone</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Gain (pp)</th></tr></thead>
             <tbody>
-            <tr><th scope="row">Qwen2.5 14B</th><td>72.21</td><td>72.50</td><td>+0.28</td></tr>
-            <tr><th scope="row">Mixtral 8×7B</th><td>47.89</td><td>49.28</td><td>+1.39</td></tr>
-            <tr><th scope="row">Qwen3 32B</th><td>76.39</td><td>77.82</td><td>+1.43</td></tr>
-            <tr><th scope="row">Llama 3.1 70B</th><td>78.17</td><td>79.95</td><td>+1.77</td></tr>
+            <tr><th scope="row">Qwen2.5 14B</th><td>71.71</td><td>71.87</td><td>+0.16</td></tr>
+            <tr><th scope="row">Mixtral 8×7B</th><td>47.26</td><td>48.40</td><td>+1.14</td></tr>
+            <tr><th scope="row">Qwen3 32B</th><td>76.14</td><td>77.07</td><td>+0.93</td></tr>
+            <tr><th scope="row">Llama 3.1 70B</th><td>77.17</td><td>78.70</td><td>+1.52</td></tr>
             </tbody>
           </table>
         </div>
@@ -278,10 +278,10 @@
           <table class="wide-table compact">
             <thead><tr><th scope="col">Backbone</th><th scope="col">QASC</th><th scope="col">ScienceQA-text</th><th scope="col">BoolQ</th><th scope="col">DROP</th></tr></thead>
             <tbody>
-            <tr><th scope="row">Qwen2.5 14B</th><td>80.50 → 81.50</td><td>90.00 → 90.50</td><td>82.50 → 81.50</td><td>35.86 → 36.49</td></tr>
-            <tr><th scope="row">Mixtral 8×7B</th><td>41.00 → 42.50</td><td>62.00 → 62.50</td><td>80.00 → 81.00</td><td>8.56 → 11.11</td></tr>
-            <tr><th scope="row">Qwen3 32B</th><td>79.50 → 82.50</td><td>88.00 → 90.50</td><td>85.50 → 87.50</td><td>52.55 → 50.78</td></tr>
-            <tr><th scope="row">Llama 3.1 70B</th><td>86.50 → 85.50</td><td>97.00 → 98.00</td><td>90.00 → 91.00</td><td>39.19 → 45.29</td></tr>
+            <tr><th scope="row">Qwen2.5 14B</th><td>80.50 → 81.50</td><td>90.00 → 90.50</td><td>80.50 → 79.00</td><td>35.86 → 36.49</td></tr>
+            <tr><th scope="row">Mixtral 8×7B</th><td>41.00 → 42.50</td><td>62.00 → 62.50</td><td>77.50 → 77.50</td><td>8.56 → 11.11</td></tr>
+            <tr><th scope="row">Qwen3 32B</th><td>79.50 → 82.50</td><td>88.00 → 90.50</td><td>84.50 → 84.50</td><td>52.55 → 50.78</td></tr>
+            <tr><th scope="row">Llama 3.1 70B</th><td>86.50 → 85.50</td><td>97.00 → 98.00</td><td>86.00 → 86.00</td><td>39.19 → 45.29</td></tr>
             </tbody>
           </table>
         </div></details>
@@ -330,7 +330,7 @@
     <section id="efficiency" class="container section">
       <h2>Efficiency</h2>
       <article class="card">
-        <h3>Same call budget, nearly unchanged token count</h3>
+        <h3>Same decoding budgets, nearly unchanged token use</h3>
         <p>The 2.76 MiB Llama 8B controller reuses its templates across all eight procedures. We count generated tokens per question, first within each setting and then equally across the 64 settings.</p><div class="table-scroll" tabindex="0">
           <table class="wide-table compact">
             <thead><tr><th scope="col">Completion tokens</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Change</th></tr></thead>
@@ -353,7 +353,7 @@
       <article class="card">
         <h3>From a fixed template to adaptive routing</h3>
         <p>A single template fixes the relative scales of the heads. Six templates let the model change that pattern at each step. The six-state controller scores <strong>2.84 points</strong> above the independently fitted single template.</p>
-        <p>Separately, permuting the learned head scales within each layer lowers the mean score by <strong>3.01 points</strong> across three procedures. The placement of the scales matters.</p><p><a class="contact-link" href="https://github.com/GongZhiren/LoTR/tree/main/results/llama">Explore the controls →</a></p>
+        <p>Separately, permuting the learned head scales within each layer lowers the mean score by <strong>2.55 points</strong> across three procedures. The placement of the scales matters.</p><p><a class="contact-link" href="https://github.com/GongZhiren/LoTR/tree/main/results/llama">Explore the controls →</a></p>
       </article>
       </div>
     </section>
