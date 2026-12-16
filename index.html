@@ -265,15 +265,16 @@
         <p>Each model draws three candidates per question with and without routing. We give equal weight to QASC, ScienceQA-text, BoolQ and DROP, using the same 200 questions per task for all four models.</p>
         <div class="table-scroll" tabindex="0">
           <table class="wide-table compact">
-            <thead><tr><th scope="col">Backbone</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Gain (pp)</th></tr></thead>
+            <thead><tr><th scope="col">Backbone</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Gain (pp)</th><th scope="col">W/T/L</th><th scope="col">Token change</th></tr></thead>
             <tbody>
-            <tr><th scope="row">Qwen2.5 14B</th><td>71.71</td><td>71.87</td><td>+0.16</td></tr>
-            <tr><th scope="row">Mixtral 8×7B</th><td>47.26</td><td>48.40</td><td>+1.14</td></tr>
-            <tr><th scope="row">Qwen3 32B</th><td>76.14</td><td>77.07</td><td>+0.93</td></tr>
-            <tr><th scope="row">Llama 3.1 70B</th><td>77.17</td><td>78.70</td><td>+1.52</td></tr>
+            <tr><th scope="row">Qwen2.5 14B</th><td>71.71</td><td>71.87</td><td>+0.16</td><td>3/0/1</td><td>−1.25%</td></tr>
+            <tr><th scope="row">Mixtral 8×7B</th><td>47.26</td><td>48.40</td><td>+1.14</td><td>3/1/0</td><td>+2.46%</td></tr>
+            <tr><th scope="row">Qwen3 32B</th><td>76.14</td><td>77.07</td><td>+0.93</td><td>2/1/1</td><td>+3.19%</td></tr>
+            <tr><th scope="row">Llama 3.1 70B</th><td>77.17</td><td>78.70</td><td>+1.52</td><td>2/1/1</td><td>+2.29%</td></tr>
             </tbody>
           </table>
         </div>
+        <p>W/T/L counts tasks won, tied or lost against Identity. Token change compares mean completion tokens per question across all three candidates.</p>
         <details><summary>Scores by task · Identity → LoTR</summary><div class="table-scroll" tabindex="0">
           <table class="wide-table compact">
             <thead><tr><th scope="col">Backbone</th><th scope="col">QASC</th><th scope="col">ScienceQA-text</th><th scope="col">BoolQ</th><th scope="col">DROP</th></tr></thead>
