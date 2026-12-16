@@ -20,7 +20,7 @@
   <meta name="citation_author" content="Wei Yang Bryan Lim">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./enhance.css">
 </head>
@@ -50,11 +50,7 @@
       <div class="hero-copy">
         <p class="pill">Plug-and-Play Reasoning Router</p>
         <h1>LoTR: Logic-of-Thought Routing for Plug-and-Play Reasoning of LLMs</h1>
-        <p class="subtitle">
-          External reasoning paradigms prescribe <em>how</em> a model should reason, but leave its internal computation
-          pathway fixed. LoTR strengthens any paradigm by routing the model's internal attention-head pathways to the
-          <strong>logic state</strong> each step induces — with <strong>frozen weights</strong>, at inference time.
-        </p>
+        <p class="subtitle">A model can follow the same reasoning strategy while switching from planning to calculation. <strong>LoTR</strong> reads the current logic state and adjusts attention heads for the next step, with frozen model weights and no extra model calls.</p>
         <div class="author-hero">
           <p class="author-hero-names">
             Zhiren Gong<sup>1,2</sup>, Ming Xiao<sup>4</sup>, Chau Yuen<sup>3</sup>, Wei Yang Bryan Lim<sup>1</sup>
@@ -63,86 +59,56 @@
             <span><sup>1</sup> College of Computing and Data Science, Nanyang Technological University</span>
             <span><sup>2</sup> Interdisciplinary Graduate Programme, Nanyang Technological University</span>
             <span><sup>3</sup> School of Electrical and Electronic Engineering, Nanyang Technological University</span>
-            <span><sup>4</sup> Department of Information Science and Engineering, KTH Royal Institute of Technology</span>
+            <span><sup>4</sup> Information Science &amp; Engineering, KTH Royal Institute of Technology</span>
           </p>
         </div>
         <div class="cta">
           <a class="btn" href="./tutorial.html">▶&nbsp; Watch the tutorial</a>
-          <a class="btn btn-soft" href="#resources">Paper (coming soon)</a>
+          <a class="btn btn-soft" href="https://github.com/GongZhiren/LoTR#bundled-controllers">Controllers</a>
           <a class="btn btn-soft" href="https://github.com/GongZhiren/LoTR" target="_blank" rel="noreferrer">Code</a>
         </div>
       </div>
       <figure class="card figure-card hero-figure">
         <img src="./assets/intro_main.png" alt="LoTR overview: external paradigms, frozen LLM + probe, offline logic-state compilation, and online plug-in head routing" data-full="./assets/intro_main.png" loading="eager">
-        <figcaption>Figure. LoTR as plug-and-play reasoning through logic-conditioned internal pathway routing: offline it compiles a basis of logic states and per-state head templates; online a probe reads the current state and softly routes attention heads for the next step.</figcaption>
+          <figcaption>LoTR learns states and head templates offline. During generation, a small probe mixes the templates at each reasoning boundary.</figcaption>
       </figure>
 
       <div class="hero-bottom grid2">
-        <figure class="card figure-card hero-mini-left">
-          <img src="./assets/intro_main_paradigm_radar_three_models.png" alt="Llama macro score across eight paradigms: Identity vs LoTR" data-full="./assets/intro_main_paradigm_radar_three_models.png" loading="lazy">
-          <figcaption>Figure. Llama-3.1-8B matched macro across the eight reasoning paradigms — LoTR (solid) vs Identity (dashed).</figcaption>
-        </figure>
-        <figure class="card figure-card hero-mini-right">
-          <img src="./assets/intro_efficiency_tokens_latency_bar_line.png" alt="Reasoning tokens (bars) and latency (lines) across three backbones" data-full="./assets/intro_efficiency_tokens_latency_bar_line.png" loading="lazy">
-          <figcaption>Figure. LoTR improves reasoning without expanding inference cost — reasoning tokens (bars) and latency (lines) across the three backbones.</figcaption>
-        </figure>
+              <figure class="card figure-card hero-mini-left">
+        <img src="./assets/llama_scores.png" data-full="./assets/llama_scores.png" alt="LoTR improves the mean score for all eight strategies." loading="lazy">
+        <figcaption>Mean score across eight benchmarks for each reasoning strategy on Llama 3.1 8B. Identity uses the same strategy with all head scales set to one.</figcaption>
+      </figure>
+      <figure class="card figure-card hero-mini-right">
+        <img src="./assets/llama_tokens.png" data-full="./assets/llama_tokens.png" alt="Llama score changes by task and Self-Consistency gains across backbones." loading="lazy">
+        <figcaption>Left, score gains and completion-token changes across eight Llama tasks. Right, Self-Consistency gains on four more backbones evaluated on the same 800 questions.</figcaption>
+      </figure>
       </div>
       <div class="hero-insight grid2">
-        <article class="card">
-          <h3>Cross-Setting Effectiveness</h3>
-          <p>
-            Across <strong>3 backbones</strong>, <strong>10 benchmarks</strong>, and <strong>8 reasoning paradigms</strong>,
-            LoTR improves model-level matched macros by <strong>+3.60% relative</strong> on average. On the primary
-            Llama-3.1-8B study (<strong>8 benchmarks × 8 paradigms</strong>) it gains <strong>+2.66 points (+5.37% relative)</strong>,
-            improving <strong>every benchmark-level macro</strong> and helping or tying <strong>51 of 64</strong> cells.
-          </p>
-        </article>
-        <article class="card">
-          <h3>Almost-Free Efficiency</h3>
-          <p>
-            LoTR adds <strong>no extra samples and no extra search calls</strong>. On the exact 64-cell panel it changes
-            total completion tokens by only <strong>+0.15%</strong> (final-call length <strong>−0.43%</strong>), with a
-            favorable latency profile across backbones. The accuracy gain comes from <strong>logic-indexed routing</strong>,
-            not from a larger decoding budget.
-          </p>
-        </article>
+      <article class="card">
+        <h3>One controller, eight strategies</h3>
+        <p>On Llama 3.1 8B, LoTR raises the mean score from <strong>51.31 to 53.93</strong>. It improves or ties the original score in 51 of 64 comparisons at the same call budget.</p>
+      </article>
+      <article class="card">
+        <h3>Across model families</h3>
+        <p>We compile a controller for each backbone. On four shared tasks, Self-Consistency improves on average for Qwen2.5 14B, Mixtral 8×7B, Qwen3 32B and Llama 3.1 70B.</p>
+      </article>
       </div>
     </section>
 
     <section class="container metrics">
-      <article><h3>3</h3><p>Backbones</p></article>
+      <article><h3>5</h3><p>Backbones</p></article>
       <article><h3>10</h3><p>Benchmarks</p></article>
       <article><h3>8</h3><p>Reasoning paradigms</p></article>
-      <article><h3>K=6</h3><p>Logic states</p></article>
-      <article><h3>+2.66</h3><p>Llama macro gain (pts)</p></article>
-      <article><h3>+5.37%</h3><p>Relative gain</p></article>
-      <article><h3>+0.15%</h3><p>Completion-token change</p></article>
-      <article><h3>+2.12</h3><p>Qwen2.5-14B transfer (pts)</p></article>
-      <article><h3>+0.93</h3><p>Mixtral-8x7B transfer (pts)</p></article>
-      <article><h3>+2.86</h3><p>vs. plug-in mean (Llama)</p></article>
+      <article><h3>+5.11%</h3><p>Llama 8B relative gain</p></article>
+      <article><h3>−0.12%</h3><p>Llama 8B completion tokens</p></article>
     </section>
 
     <section id="abstract" class="container section">
       <h2>Abstract</h2>
       <article class="card">
-        <p>
-          Reasoning paradigms prescribe <strong>external strategies</strong> — step-by-step, iterative revision,
-          search-and-sampling — that guide <em>how</em> a model reasons. They rarely consider whether the model's
-          <strong>internal computation pathway</strong> is well matched to the dynamic reasoning-logic state induced by the
-          strategy, leaving part of each paradigm's potential unrealized.
-        </p>
-        <p>
-          We propose <strong>Logic-of-Thought Routing (LoTR)</strong>, a plug-and-play module that strengthens existing
-          paradigms through <strong>logic-conditioned internal pathway routing</strong>: it identifies dynamic logic states
-          from the model's internal information transfer, couples them with attention-head pathway patterns, and uses a
-          <strong>lightweight probe</strong> to infer the current logic-state mixture and softly route the corresponding pathway.
-        </p>
-        <p>
-          Across three backbones, ten benchmarks, and eight reasoning paradigms, LoTR improves model-level matched macros by
-          <strong>3.60% relative</strong> on average. On the primary eight-benchmark, eight-paradigm Llama study it gains
-          <strong>5.37%</strong> with only <strong>+0.15%</strong> total completion tokens and a favorable latency profile across backbones, and it outperforms the mean of four
-          plug-in intervention baselines on all three comparison panels — all with <strong>frozen backbone weights</strong>.
-        </p>
+        <p>Reasoning has become a primary means of improving the problem-solving capabilities of Large Language Models (LLMs), with paradigms prescribing <em>external reasoning strategies</em> such as step-by-step, iterative revision, and search-and-sampling. However, while these paradigms guide how the model reasons, they rarely consider whether the model's <em>internal computation pathway</em> matches the evolving logic of each reasoning step.</p>
+        <p>We propose <em>Logic-of-Thought Routing</em> (LoTR), a lightweight plug-and-play reasoning module that strengthens existing reasoning paradigms through logic-conditioned internal pathway routing. Concretely, LoTR identifies dynamic logic states from the model's internal information transfer, couples them with attention-head pathway patterns offline, and uses a linear probe to infer the current logic-state mixture during reasoning. LoTR then mixes the cached patterns to route the next step without additional model calls or changes to the backbone weights.</p>
+        <p>We evaluate LoTR across 5 backbones, 10 benchmarks, and 8 reasoning paradigms. On Llama-3.1-8B, LoTR improves the mean score by 5.11% with 0.12% fewer completion tokens. The gains extend to all four additional backbones, including Qwen3-32B and Llama-3.1-70B.</p>
       </article>
     </section>
 
@@ -194,7 +160,7 @@
       .llv-stat .lab{font:600 10px/1.35 Inter;color:var(--ink-soft,#5a6b86);margin-top:5px}
       </style>
       <figure class="card figure-card llv" aria-label="Live demonstration of LoTR logic-conditioned routing">
-        <div class="llv-head"><span class="llv-badge">LoTR · live</span>
+        <div class="llv-head"><span class="llv-badge">LoTR · interactive example</span>
           <span class="llv-sub">watch one reasoning step get <b style="color:var(--blue,#5b8def)">routed</b> — the logic-state mixture re-blends cached head templates into the next step's gate</span></div>
         <div class="llv-body">
           <div class="llv-stream">
@@ -207,333 +173,198 @@
               <div class="llv-states" id="llvStates"></div>
             </div>
             <div class="llv-panel">
-              <h5>internal pathway &mdash; <span style="color:#9aa7bb">fixed</span> &nbsp;vs&nbsp; <span style="color:var(--blue,#5b8def)">LoTR-routed</span> &nbsp;=&nbsp; &Sigma;<sub>k</sub> q<sub>t</sub>(k) · M<sub>k</sub></h5>
+              <h5>Head scales · Identity and LoTR</h5>
               <div class="llv-twogrid">
-                <div><div class="llv-headgrid" id="llvFixed"></div><div class="llv-gsub">same gate every step &mdash; mismatched</div></div>
-                <div><div class="llv-headgrid" id="llvGrid"></div><div class="llv-gsub">re-blended to the step&rsquo;s logic</div></div>
+                <div><div class="llv-headgrid" id="llvFixed"></div><div class="llv-gsub">Identity · all scales equal one</div></div>
+                <div><div class="llv-headgrid" id="llvGrid"></div><div class="llv-gsub">LoTR · mixed head scales</div></div>
               </div>
               <div class="llv-glab"><span>layer × attention head</span><span id="llvStep">step 1</span></div>
             </div>
           </div>
         </div>
         <div class="llv-stats">
-          <div class="llv-stat"><div class="big"><span class="t">+2.66</span> pts</div><div class="lab">reasoning accuracy on an 8&times;8 Llama study</div></div>
-          <div class="llv-stat"><div class="big"><span class="p">+0.15%</span> tokens</div><div class="lab">change in total completion tokens</div></div>
-          <div class="llv-stat"><div class="big">plug<span style="color:#7f8ca6">·</span>and<span style="color:#7f8ca6">·</span>play</div><div class="lab">frozen weights, no fine-tuning or retraining</div></div>
+          <div class="llv-stat"><div class="big"><span class="t">+2.62</span> pts</div><div class="lab">mean score gain on Llama 8B</div></div>
+          <div class="llv-stat"><div class="big"><span class="p">−0.12%</span> tokens</div><div class="lab">change in total completion tokens</div></div>
+          <div class="llv-stat"><div class="big">plug<span style="color:#7f8ca6">·</span>and<span style="color:#7f8ca6">·</span>play</div><div class="lab">frozen weights, no extra model calls</div></div>
         </div>
-        <p class="llv-cap">Each sentence boundary, a lightweight probe reads the current <b>logic-state mixture</b>; LoTR blends the cached per-state <b>head templates</b> into a soft gate over attention heads for the next step. Same prompt, same weights — only the <b>internal pathway</b> adapts. <i>(Illustrative animation; state activations are non-exclusive and indices are unsupervised.)</i></p>
+        <div class="llv-controls"><button id="llvToggle" type="button">Pause</button><button id="llvNext" type="button">Next step →</button></div>
+        <p class="llv-cap">This illustration uses the first ten heads of the last four layers from the <a href="https://github.com/GongZhiren/LoTR/tree/main/artifacts/paper-v1/llama_3_1_8b">Llama 8B controller</a>. The example assigns each step six illustrative weights shared across these layers. Darker cells show stronger attenuation. During generation, each layer has its own probe.</p>
       </figure>
 
       <div class="grid3 method-flow">
         <article class="card">
-          <h3>1) Offline Logic Basis (K=6)</h3>
+          <h3>1. Llama 8B logic states</h3>
           <p>Pool sentence-level internal readouts from all paradigms and cluster them into a compact basis of six recurring logic states, with distance-based soft targets.</p>
-          <p class="note">Output: six logic-state centroids + soft state targets.</p>
         </article>
         <article class="card">
-          <h3>2) Layer-wise Probes</h3>
+          <h3>2. Layer-wise probes</h3>
           <p>Train lightweight per-layer linear probes that read a <em>non-exclusive</em> state mixture from the current sentence representation, supervised by soft targets.</p>
-          <p class="note">Output: online logic-state occupancy at each routed layer.</p>
         </article>
         <article class="card">
-          <h3>3) Logic–Pathway Templates</h3>
+          <h3>3. Pathway templates</h3>
           <p>Gradient-optimize one head-gate template per state — raising the likelihood of correct state-assigned sentences and contrasting it against incorrect ones, with an identity regularizer — while the LM, state basis, and probes stay frozen.</p>
-          <p class="note">Output: cached per-state templates over the layer×head grid.</p>
         </article>
       </div>
 
       <article class="card">
         <h3>Online Plug-in Routing</h3>
-        <p>
-          As reasoning unfolds, LoTR evaluates the probes only at <strong>sentence boundaries</strong>. It composes the pathway
-          for the next step by mixing the cached state templates according to the probe activations, applying the resulting soft
-          gates directly to attention-head outputs. The external prompt or search procedure is left <strong>completely unchanged</strong>
-          — only the internal execution pathway adapts, step by step, to the logic the step actually requires.
-        </p>
+        <p>At each eligible sentence boundary, LoTR mixes the templates with the current state weights. It clips the resulting head scales to the range from zero to one and applies them to the next step. The prompt, sampling budget and stopping rules stay fixed.</p>
       </article>
 
       <div class="grid2">
         <figure class="card figure-card">
           <img src="./assets/logicstate_paradigm_trajectories_pca2_grid.png" alt="Logic states across reasoning paradigms" data-full="./assets/logicstate_paradigm_trajectories_pca2_grid.png" loading="lazy">
-          <figcaption>Figure. Different reasoning paradigms occupy different regions and transition patterns over the same latent logic-state space.</figcaption>
+          <figcaption>Different reasoning paradigms occupy different regions and transition patterns over the same latent logic-state space.</figcaption>
         </figure>
         <figure class="card figure-card">
           <img src="./assets/k6_state_by_paradigm.png" alt="Logic-state occupancy by paradigm (K=6)" data-full="./assets/k6_state_by_paradigm.png" loading="lazy">
-          <figcaption>Figure. Cross-paradigm recurrence of the six logic states — each row shows how one state's readouts split across the eight paradigms; every state recurs under at least four of them.</figcaption>
+          <figcaption>Cross-paradigm recurrence of the six logic states — each row shows how one state's readouts split across the eight paradigms; every state recurs under at least four of them.</figcaption>
         </figure>
       </div>
 
       <div class="grid2">
         <figure class="card figure-card">
           <img src="./assets/k6_pathway_templates.png" alt="Per-state head-gating templates over the layer-head grid" data-full="./assets/k6_pathway_templates.png" loading="lazy">
-          <figcaption>Figure. Each logic state couples to a distinct head-gating template over the layer × attention-head grid.</figcaption>
+          <figcaption>Each logic state couples to a distinct head-gating template over the layer × attention-head grid.</figcaption>
         </figure>
         <figure class="card figure-card">
           <img src="./assets/lotr_pathway_patterns.png" alt="Stable pathway patterns under different logic states" data-full="./assets/lotr_pathway_patterns.png" loading="lazy">
-          <figcaption>Figure. Distinct recurring logic states couple to distinct, reusable head-level routing patterns.</figcaption>
+          <figcaption>A five-state illustration shows how different mixtures select different head patterns.</figcaption>
         </figure>
       </div>
       <article class="card">
-        <h3>Method-Level Insight</h3>
-        <ul>
-          <li>Logic states are recurring, probe-identifiable execution regimes inferred from sentence-level internal transfer — not static labels.</li>
-          <li>State readout stays non-exclusive (sigmoid, not simplex), so several execution regimes can co-activate within one step.</li>
-          <li>The online controller is lightweight: one probe evaluation per layer at each sentence boundary, then a weighted mix over cached templates.</li>
-        </ul>
+        <h3>What do the states capture?</h3>
+        <p>Two arguments can reach the same conclusion by different rules. Holding the conclusion and prefix token counts fixed, a linear readout of LoTR’s state scores distinguishes four supporting rules with <strong>57.92%</strong> accuracy. Text and position controls score 25%. The probes therefore retain information about how a conclusion follows from its premises.</p>
       </article>
     </section>
 
     <section id="results" class="container section">
       <h2>Main Results</h2>
       <article class="card">
-        <h3>Llama-3.1-8B Paradigm Macros (Accuracy %, benchmarks weighted equally)</h3>
-        <div class="table-scroll">
+        <h3>Llama 3.1 8B across eight reasoning strategies</h3>
+        <p>Identity runs each procedure without routing. Scores average the eight benchmarks equally. DROP and NarrativeQA use answer F1, HumanEval uses pass@1, and the remaining tasks use accuracy. All scores use a 0–100 scale. Gains use unrounded scores.</p>
+        <div class="table-scroll" tabindex="0">
           <table class="wide-table compact">
-            <thead>
-              <tr>
-                <th>Paradigm</th>
-                <th>Identity</th>
-                <th>+ LoTR</th>
-                <th>Δ (pts)</th>
-              </tr>
-            </thead>
+            <thead><tr><th scope="col">Procedure</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Gain (pp)</th></tr></thead>
             <tbody>
-              <tr><td>Vanilla</td><td>47.9</td><td class="best">48.0</td><td>+0.13</td></tr>
-              <tr><td>Chain-of-Thought</td><td>49.9</td><td class="best">54.5</td><td>+4.61</td></tr>
-              <tr><td>Plan-and-Solve</td><td>48.0</td><td class="best">49.5</td><td>+1.54</td></tr>
-              <tr><td>Self-Refine</td><td>52.7</td><td class="best">56.8</td><td>+4.13</td></tr>
-              <tr><td>Self-Consistency</td><td>47.5</td><td class="best">52.1</td><td>+4.64</td></tr>
-              <tr><td>Best-of-N</td><td>45.3</td><td class="best">48.3</td><td>+3.02</td></tr>
-              <tr><td>Constrained Beam</td><td>55.6</td><td class="best">57.6</td><td>+1.97</td></tr>
-              <tr><td>Mini-MCTS</td><td>49.6</td><td class="best">50.8</td><td>+1.25</td></tr>
-              <tr class="best-row"><td>Overall macro</td><td>49.5</td><td>52.2</td><td>+2.66</td></tr>
+            <tr><th scope="row">Vanilla</th><td>48.13</td><td>48.25</td><td>+0.12</td></tr>
+            <tr><th scope="row">Chain-of-Thought</th><td>51.59</td><td>56.66</td><td>+5.06</td></tr>
+            <tr><th scope="row">Plan-and-Solve</th><td>49.36</td><td>51.05</td><td>+1.69</td></tr>
+            <tr><th scope="row">Self-Refine</th><td>53.83</td><td>57.37</td><td>+3.55</td></tr>
+            <tr><th scope="row">Self-Consistency</th><td>49.54</td><td>54.34</td><td>+4.80</td></tr>
+            <tr><th scope="row">Best-of-N</th><td>50.20</td><td>52.61</td><td>+2.41</td></tr>
+            <tr><th scope="row">Constrained Beam</th><td>56.82</td><td>58.49</td><td>+1.67</td></tr>
+            <tr><th scope="row">MCTS</th><td>50.97</td><td>52.67</td><td>+1.70</td></tr>
+            <tr><th scope="row">Overall</th><td>51.31</td><td>53.93</td><td>+2.62</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="note">Improves 44 of 64 cells and ties 7 more (51/64 helped-or-tied); every benchmark-level macro improves.</p>
       </article>
-
       <article class="card">
-        <h3>Llama-3.1-8B Full Benchmark Table (Identity vs LoTR)</h3>
-        <div class="table-scroll">
-          <table class="wide-table">
-            <thead>
-              <tr>
-                <th>Paradigm</th>
-                <th>Variant</th>
-                <th>BoolQ</th>
-                <th>DROP</th>
-                <th>HumanEval</th>
-                <th>QASC</th>
-                <th>ScienceQA</th>
-                <th>MMLU</th>
-                <th>NarrativeQA</th>
-                <th>FOLIO</th>
-                <th>Average</th>
-              </tr>
-            </thead>
+        <h3>Self-Consistency across four additional backbones</h3>
+        <p>Each model draws three candidates per question with and without routing. We give equal weight to QASC, ScienceQA-text, BoolQ and DROP, using the same 200 questions per task for all four models.</p>
+        <div class="table-scroll" tabindex="0">
+          <table class="wide-table compact">
+            <thead><tr><th scope="col">Backbone</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Gain (pp)</th></tr></thead>
             <tbody>
-              <tr><td>Vanilla</td><td>Identity</td><td>80.0</td><td>7.9</td><td>68.0</td><td>38.4</td><td>68.0</td><td>46.0</td><td>25.2</td><td>49.5</td><td>47.9</td></tr>
-              <tr class="best-row"><td>Vanilla</td><td>+ LoTR</td><td>80.0</td><td>7.6</td><td>70.0</td><td>38.4</td><td>68.0</td><td>45.6</td><td>24.9</td><td>49.5</td><td>48.0</td></tr>
-              <tr><td>Chain-of-Thought</td><td>Identity</td><td>75.5</td><td>11.3</td><td>54.0</td><td>38.4</td><td>73.6</td><td>59.2</td><td>42.8</td><td>44.6</td><td>49.9</td></tr>
-              <tr class="best-row"><td>Chain-of-Thought</td><td>+ LoTR</td><td>79.5</td><td>13.9</td><td>58.0</td><td>48.4</td><td>76.4</td><td>58.4</td><td>49.1</td><td>52.5</td><td>54.5</td></tr>
-              <tr><td>Plan-and-Solve</td><td>Identity</td><td>72.5</td><td>10.7</td><td>34.0</td><td>45.2</td><td>78.4</td><td>48.0</td><td>46.4</td><td>48.5</td><td>48.0</td></tr>
-              <tr class="best-row"><td>Plan-and-Solve</td><td>+ LoTR</td><td>74.0</td><td>14.0</td><td>32.0</td><td>44.4</td><td>81.6</td><td>53.2</td><td>49.3</td><td>47.5</td><td>49.5</td></tr>
-              <tr><td>Self-Refine</td><td>Identity</td><td>72.5</td><td>27.1</td><td>48.0</td><td>55.2</td><td>77.6</td><td>59.6</td><td>39.7</td><td>41.6</td><td>52.7</td></tr>
-              <tr class="best-row"><td>Self-Refine</td><td>+ LoTR</td><td>73.5</td><td>31.7</td><td>58.0</td><td>62.0</td><td>83.2</td><td>60.4</td><td>43.9</td><td>41.6</td><td>56.8</td></tr>
-              <tr><td>Self-Consistency</td><td>Identity</td><td>72.0</td><td>14.3</td><td>42.0</td><td>46.4</td><td>74.8</td><td>46.0</td><td>41.7</td><td>42.6</td><td>47.5</td></tr>
-              <tr class="best-row"><td>Self-Consistency</td><td>+ LoTR</td><td>80.0</td><td>17.9</td><td>40.0</td><td>47.6</td><td>82.4</td><td>54.4</td><td>43.0</td><td>51.5</td><td>52.1</td></tr>
-              <tr><td>Best-of-N</td><td>Identity</td><td>72.5</td><td>13.4</td><td>44.0</td><td>44.8</td><td>77.2</td><td>52.8</td><td>25.0</td><td>32.7</td><td>45.3</td></tr>
-              <tr class="best-row"><td>Best-of-N</td><td>+ LoTR</td><td>78.0</td><td>16.2</td><td>50.0</td><td>48.4</td><td>78.0</td><td>57.6</td><td>29.6</td><td>28.7</td><td>48.3</td></tr>
-              <tr><td>Constrained Beam</td><td>Identity</td><td>78.5</td><td>33.3</td><td>62.0</td><td>48.0</td><td>72.4</td><td>50.4</td><td>50.9</td><td>49.5</td><td>55.6</td></tr>
-              <tr class="best-row"><td>Constrained Beam</td><td>+ LoTR</td><td>82.0</td><td>31.5</td><td>62.0</td><td>49.6</td><td>77.6</td><td>56.8</td><td>49.7</td><td>51.5</td><td>57.6</td></tr>
-              <tr><td>Mini-MCTS</td><td>Identity</td><td>79.5</td><td>20.5</td><td>52.0</td><td>40.0</td><td>66.8</td><td>48.0</td><td>47.2</td><td>42.6</td><td>49.6</td></tr>
-              <tr class="best-row"><td>Mini-MCTS</td><td>+ LoTR</td><td>79.5</td><td>23.4</td><td>58.0</td><td>40.8</td><td>67.2</td><td>51.2</td><td>44.8</td><td>41.6</td><td>50.8</td></tr>
+            <tr><th scope="row">Qwen2.5 14B</th><td>72.21</td><td>72.50</td><td>+0.28</td></tr>
+            <tr><th scope="row">Mixtral 8×7B</th><td>47.89</td><td>49.28</td><td>+1.39</td></tr>
+            <tr><th scope="row">Qwen3 32B</th><td>76.39</td><td>77.82</td><td>+1.43</td></tr>
+            <tr><th scope="row">Llama 3.1 70B</th><td>78.17</td><td>79.95</td><td>+1.77</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="note">Metrics are each benchmark's native score: accuracy (BoolQ, QASC, ScienceQA-text, MMLU, FOLIO), normalized F1 (DROP, NarrativeQA), and Pass@1 (HumanEval).</p>
+        <details><summary>Scores by task · Identity → LoTR</summary><div class="table-scroll" tabindex="0">
+          <table class="wide-table compact">
+            <thead><tr><th scope="col">Backbone</th><th scope="col">QASC</th><th scope="col">ScienceQA-text</th><th scope="col">BoolQ</th><th scope="col">DROP</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Qwen2.5 14B</th><td>80.50 → 81.50</td><td>90.00 → 90.50</td><td>82.50 → 81.50</td><td>35.86 → 36.49</td></tr>
+            <tr><th scope="row">Mixtral 8×7B</th><td>41.00 → 42.50</td><td>62.00 → 62.50</td><td>80.00 → 81.00</td><td>8.56 → 11.11</td></tr>
+            <tr><th scope="row">Qwen3 32B</th><td>79.50 → 82.50</td><td>88.00 → 90.50</td><td>85.50 → 87.50</td><td>52.55 → 50.78</td></tr>
+            <tr><th scope="row">Llama 3.1 70B</th><td>86.50 → 85.50</td><td>97.00 → 98.00</td><td>90.00 → 91.00</td><td>39.19 → 45.29</td></tr>
+            </tbody>
+          </table>
+        </div></details>
+        <p><a class="contact-link" href="https://github.com/GongZhiren/LoTR/blob/main/REPRODUCIBILITY.md#shared-questions-across-backbones">Reproduce the shared comparison →</a></p>
       </article>
-
       <article class="card">
-        <h3>Click to Explore More Experimental Blocks</h3>
+        <h3>Explore the Llama 8B results</h3>
         <div class="result-controls">
-          <button class="btn btn-soft result-toggle active" type="button" data-target="panelBackbones">Transfer & Baselines</button>
-          <button class="btn btn-soft result-toggle" type="button" data-target="panelBenchmarks">Benchmark Coverage</button>
+          <button class="btn btn-soft result-toggle active" type="button" data-target="panelBenchmarks">Benchmark means</button>
+          <button class="btn btn-soft result-toggle" type="button" data-target="panelCells">All 64 comparisons</button>
         </div>
-
-        <div id="panelBackbones" class="result-panel show">
-          <div class="table-scroll">
-            <table class="wide-table compact">
-              <thead>
-                <tr>
-                  <th>Backbone</th>
-                  <th>Evaluation</th>
-                  <th>Identity</th>
-                  <th>LoTR</th>
-                  <th>Δ</th>
-                  <th>W/T/L</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="best-row"><td>Llama-3.1-8B</td><td>8 datasets × 8 paradigms</td><td>49.5</td><td>52.2</td><td>+2.66</td><td>44/7/13</td></tr>
-                <tr><td>Qwen2.5-14B</td><td>6 datasets; Self-Refine</td><td>75.0</td><td>77.1</td><td>+2.12</td><td>4/1/1</td></tr>
-                <tr><td>Mixtral-8x7B</td><td>4 datasets; CoT</td><td>35.6</td><td>36.5</td><td>+0.93</td><td>3/1/0</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="table-scroll">
-            <table class="wide-table compact">
-              <thead>
-                <tr>
-                  <th>Backbone</th>
-                  <th>Panel</th>
-                  <th>ITI</th>
-                  <th>ActAdd</th>
-                  <th>STIR</th>
-                  <th>RISER</th>
-                  <th>LoTR</th>
-                  <th>Δ vs mean</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="best-row"><td>Llama-3.1-8B</td><td>5 datasets; CoT</td><td>53.0</td><td>52.8</td><td>51.8</td><td>51.9</td><td>55.2</td><td>+2.86</td></tr>
-                <tr><td>Qwen2.5-14B</td><td>6 datasets; SR</td><td>77.0</td><td>76.6</td><td>76.5</td><td>76.3</td><td>77.1</td><td>+0.51</td></tr>
-                <tr><td>Mixtral-8x7B</td><td>4 datasets; CoT</td><td>37.0</td><td>36.0</td><td>35.7</td><td>36.7</td><td>36.5</td><td>+0.16</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note">Top: matched Identity–LoTR macros with paired win/tie/loss counts. Bottom: all methods on shared examples per backbone; LoTR beats the four-method mean on every panel.</p>
-        </div>
-
-        <div id="panelBenchmarks" class="result-panel">
-          <div class="table-scroll">
-            <table class="wide-table compact">
-              <thead>
-                <tr>
-                  <th>Benchmark</th>
-                  <th>Type</th>
-                  <th>Metric</th>
-                  <th>Role in evaluation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>BoolQ</td><td>Boolean QA</td><td>Accuracy</td><td>Yes/no factual verification.</td></tr>
-                <tr><td>DROP</td><td>Discrete reasoning over text</td><td>Normalized F1</td><td>Numerical multi-span reading.</td></tr>
-                <tr><td>HumanEval</td><td>Code generation</td><td>Pass@1</td><td>Program correctness under wrappers.</td></tr>
-                <tr><td>QASC</td><td>Multi-hop science QA</td><td>Accuracy</td><td>Two-fact composition.</td></tr>
-                <tr><td>ScienceQA-text</td><td>Science QA</td><td>Accuracy</td><td>Grounded scientific reasoning.</td></tr>
-                <tr><td>MMLU</td><td>Broad-domain knowledge</td><td>Accuracy</td><td>Cross-domain academic reasoning.</td></tr>
-                <tr><td>NarrativeQA</td><td>Long-form QA</td><td>Normalized F1</td><td>Narrative-level reasoning fidelity.</td></tr>
-                <tr><td>FOLIO</td><td>Formal logic</td><td>Accuracy</td><td>Logical entailment consistency.</td></tr>
-                <tr><td>CODAH</td><td>Commonsense</td><td>Accuracy</td><td>Adversarial commonsense (Qwen &amp; Mixtral panels).</td></tr>
-                <tr><td>HellaSwag</td><td>Commonsense completion</td><td>Accuracy</td><td>Sentence completion (Qwen panel).</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <div id="panelBenchmarks" class="result-panel show"><div class="table-scroll" tabindex="0">
+          <table class="wide-table compact">
+            <thead><tr><th scope="col">Benchmark</th><th scope="col">Questions</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Gain (pp)</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">BoolQ</th><td>200</td><td>75.38</td><td>78.31</td><td>+2.94</td></tr>
+            <tr><th scope="row">DROP</th><td>250</td><td>17.30</td><td>19.55</td><td>+2.24</td></tr>
+            <tr><th scope="row">HumanEval</th><td>50</td><td>50.50</td><td>53.50</td><td>+3.00</td></tr>
+            <tr><th scope="row">QASC</th><td>250</td><td>58.95</td><td>61.00</td><td>+2.05</td></tr>
+            <tr><th scope="row">ScienceQA-text</th><td>250</td><td>73.95</td><td>77.00</td><td>+3.05</td></tr>
+            <tr><th scope="row">MMLU</th><td>250</td><td>51.95</td><td>54.80</td><td>+2.85</td></tr>
+            <tr><th scope="row">NarrativeQA</th><td>132</td><td>36.75</td><td>39.88</td><td>+3.13</td></tr>
+            <tr><th scope="row">FOLIO</th><td>101</td><td>45.67</td><td>47.40</td><td>+1.73</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+        <div id="panelCells" class="result-panel"><p>Each cell gives the score for Identity → LoTR.</p><div class="table-scroll" tabindex="0">
+          <table class="wide-table paired">
+            <thead><tr><th scope="col">Procedure</th><th scope="col">BoolQ</th><th scope="col">DROP</th><th scope="col">HumanEval</th><th scope="col">QASC</th><th scope="col">ScienceQA-text</th><th scope="col">MMLU</th><th scope="col">NarrativeQA</th><th scope="col">FOLIO</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Vanilla</th><td>80.00 → 80.00</td><td>7.89 → 7.60</td><td>68.00 → 70.00</td><td>40.40 → 40.40</td><td>68.00 → 68.00</td><td>46.00 → 45.60</td><td>25.24 → 24.91</td><td>49.50 → 49.50</td></tr>
+            <tr><th scope="row">Chain-of-Thought</th><td>75.50 → 79.50</td><td>11.34 → 13.92</td><td>54.00 → 58.00</td><td>64.00 → 70.00</td><td>73.20 → 76.40</td><td>61.20 → 61.60</td><td>28.95 → 41.34</td><td>44.55 → 52.48</td></tr>
+            <tr><th scope="row">Plan-and-Solve</th><td>72.50 → 74.00</td><td>10.65 → 13.99</td><td>34.00 → 32.00</td><td>62.40 → 64.40</td><td>78.40 → 82.40</td><td>47.60 → 52.00</td><td>40.83 → 42.06</td><td>48.51 → 47.52</td></tr>
+            <tr><th scope="row">Self-Refine</th><td>72.50 → 73.50</td><td>27.07 → 31.70</td><td>48.00 → 58.00</td><td>64.80 → 66.80</td><td>77.60 → 83.20</td><td>59.60 → 60.40</td><td>39.46 → 43.80</td><td>41.58 → 41.58</td></tr>
+            <tr><th scope="row">Self-Consistency</th><td>72.00 → 80.00</td><td>14.32 → 17.94</td><td>42.00 → 40.00</td><td>66.80 → 70.40</td><td>76.80 → 82.80</td><td>50.00 → 55.60</td><td>31.83 → 36.48</td><td>42.57 → 51.49</td></tr>
+            <tr><th scope="row">Best-of-N</th><td>72.50 → 78.00</td><td>13.41 → 16.24</td><td>44.00 → 50.00</td><td>64.40 → 63.60</td><td>78.40 → 78.40</td><td>52.80 → 55.20</td><td>29.58 → 35.88</td><td>46.53 → 43.56</td></tr>
+            <tr><th scope="row">Constrained Beam</th><td>78.50 → 82.00</td><td>33.27 → 31.55</td><td>62.00 → 62.00</td><td>57.60 → 56.80</td><td>72.40 → 77.60</td><td>50.40 → 56.80</td><td>50.91 → 49.72</td><td>49.50 → 51.49</td></tr>
+            <tr><th scope="row">MCTS</th><td>79.50 → 79.50</td><td>20.49 → 23.41</td><td>52.00 → 58.00</td><td>51.20 → 55.60</td><td>66.80 → 67.20</td><td>48.00 → 51.20</td><td>47.18 → 44.84</td><td>42.57 → 41.58</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+        <p><a class="contact-link" href="https://github.com/GongZhiren/LoTR/blob/main/results/llama/main.csv">View scores and token counts →</a></p>
       </article>
     </section>
 
     <section id="efficiency" class="container section">
       <h2>Efficiency</h2>
       <article class="card">
-        <h3>Token Efficiency on the Primary Llama Panel</h3>
-        <div class="table-scroll">
+        <h3>Same call budget, nearly unchanged token count</h3>
+        <p>The 2.76 MiB Llama 8B controller reuses its templates across all eight procedures. We count generated tokens per question, first within each setting and then equally across the 64 settings.</p><div class="table-scroll" tabindex="0">
           <table class="wide-table compact">
-            <thead>
-              <tr>
-                <th>Measure</th>
-                <th>Identity</th>
-                <th>LoTR</th>
-                <th>Relative change</th>
-              </tr>
-            </thead>
+            <thead><tr><th scope="col">Completion tokens</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Change</th></tr></thead>
             <tbody>
-              <tr><td>Final call (completion tokens)</td><td>141.3</td><td class="best">140.7</td><td>−0.43%</td></tr>
-              <tr><td>All calls (work proxy for multi-call scaffolds)</td><td>382.4</td><td class="best">383.0</td><td>+0.15%</td></tr>
+            <tr><th scope="row">All calls</th><td>382.4</td><td>381.9</td><td>−0.12%</td></tr>
+            <tr><th scope="row">Final call</th><td>141.0</td><td>140.2</td><td>−0.57%</td></tr>
             </tbody>
           </table>
-        </div>
-        <p class="note">Values are completion tokens, macro-averaged over eight datasets and eight paradigms.</p>
-      </article>
-      <article class="card">
-        <h3>Interpretation</h3>
-        <ul>
-          <li>LoTR changes internal routing without adding sampling or search calls: accuracy rises <strong>+2.66 points</strong> while total completion tokens move only <strong>+0.15%</strong>.</li>
-          <li>The gain therefore comes from <strong>logic-indexed pathway reuse</strong>, not from a larger decoding budget or brute-force expansion.</li>
-          <li>Latency, measured in paired runs under the same backbone-specific hardware and software, stays favorable across backbones; on Llama CoT it is comparable to ITI, ActAdd, and STIR and below RISER.</li>
-        </ul>
+        </div><p>Probing and mixing take 6–7 ms per update on an A100 with Llama 8B. End-to-end time also depends on prefix length, gate application and the number of updates.</p>
       </article>
     </section>
 
     <section id="ablation" class="container section">
-      <h2>Ablation & Robustness</h2>
-      <article class="card">
-        <h3>Aligned Mechanism Ablation (Llama-3.1-8B)</h3>
-        <div class="table-scroll">
-          <table class="wide-table compact">
-            <thead>
-              <tr>
-                <th>Variant</th>
-                <th>BoolQ</th>
-                <th>DROP</th>
-                <th>ScienceQA-text</th>
-                <th>Avg.</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Identity routing</td><td>75.0</td><td>11.7</td><td>73.4</td><td>53.4</td></tr>
-              <tr><td>Single state (true K=1)</td><td>72.9</td><td>16.3</td><td>71.7</td><td>53.6</td></tr>
-              <tr class="best-row"><td>Full LoTR (K=6)</td><td>79.4</td><td>13.9</td><td>76.2</td><td>56.5</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">Averaged over Vanilla, CoT, SC, and Best-of-N on matched items. Full LoTR improves the panel macro by <strong>+3.12</strong> over Identity and <strong>+2.87</strong> over a true single-state controller — the gain is not recovered by one globally routed template.</p>
-      </article>
-
+      <h2>What changes with multiple states?</h2>
       <div class="grid2">
-        <figure class="card figure-card">
-          <img src="./assets/ablation_state_basis.png" alt="K ablation: Identity vs single-state vs LoTR K=6" data-full="./assets/ablation_state_basis.png" loading="lazy">
-          <figcaption>Figure. State differentiation matters: collapsing the six states into one erases most of the gain.</figcaption>
-        </figure>
-        <figure class="card figure-card">
-          <img src="./assets/probe_scale_sensitivity.png" alt="Probe-logit scale sensitivity" data-full="./assets/probe_scale_sensitivity.png" loading="lazy">
-          <figcaption>Figure. Probe-scale sensitivity: the LoTR−Identity gain peaks at the deployed β = 0.50 and stays positive throughout β ∈ [0.35, 0.65].</figcaption>
-        </figure>
-      </div>
-      <article class="card">
-        <h3>Ablation Insight</h3>
-        <ul>
-          <li>State diversity is load-bearing: a distinguishable six-state basis keeps the pathway templates discriminative.</li>
-          <li>Conditioning on the inferred state is what carries the gains — steering without reading the state fades to a generic tweak.</li>
-          <li>LoTR is not knife-edge tuned: the gain stays positive throughout β ∈ [0.35, 0.65], and the multi-state K = 6 basis beats an independently compiled K = 1 basis.</li>
-        </ul>
-      </article>
-    </section>
-
-    <section id="cases" class="container section">
-      <h2>Case Study</h2>
-      <article class="card">
-        <p>
-          Under the same external wrapper, LoTR keeps step-level constraint verification and avoids premature answer commitment.
-          The trajectory shows that improvements come from better internal pathway alignment, not from changing the external
-          reasoning script itself.
-        </p>
-      </article>
-      <figure class="card figure-card">
-        <img src="./assets/lotr_case_study.png" alt="Qualitative case study with and without LoTR" data-full="./assets/lotr_case_study.png" loading="lazy">
-        <figcaption>Figure. Qualitative case study: with vs without LoTR under the same external reasoning paradigm.</figcaption>
+      <figure class="card figure-card ">
+        <img src="./assets/llama_state_count.png" data-full="./assets/llama_state_count.png" alt="Mean score with Identity, one template and six templates." loading="lazy">
+        <figcaption>Llama 3.1 8B on BoolQ, DROP and ScienceQA-text, averaged across four procedures.</figcaption>
       </figure>
       <article class="card">
-        <h3>Case Interpretation</h3>
-        <p>
-          LoTR does not replace the external wrapper; it reduces internal pathway mismatch. In practice this means fewer
-          premature commitments and better late-step constraint verification under the same prompt scaffold.
-        </p>
+        <h3>From a fixed template to adaptive routing</h3>
+        <p>A single template fixes the relative scales of the heads. Six templates let the model change that pattern at each step. The six-state controller scores <strong>2.84 points</strong> above the independently fitted single template.</p>
+        <p>Separately, permuting the learned head scales within each layer lowers the mean score by <strong>3.01 points</strong> across three procedures. The placement of the scales matters.</p><p><a class="contact-link" href="https://github.com/GongZhiren/LoTR/tree/main/results/llama">Explore the controls →</a></p>
       </article>
+      </div>
     </section>
-
+    <section id="cases" class="container section">
+      <h2>Following a constraint through a reasoning trace</h2>
+      <figure class="card figure-card ">
+        <img src="./assets/lotr_case_study.png" data-full="./assets/lotr_case_study.png" alt="A volunteer selection example in which the poster-session exclusion changes the final answer." loading="lazy">
+        <figcaption>The same Chain-of-Thought prompt leads to different decisions. The five states and their weights illustrate the routing concept.</figcaption>
+      </figure>
+      <article class="card"><p>Anna has a laptop and arrives early, but she is unavailable during the poster session. In the routed example the model carries this exclusion forward, rules out Anna and Ben, and checks Cara against every condition.</p></article>
+    </section>
     <section id="resources" class="container section">
       <h2>Resources</h2>
       <div class="grid3">
@@ -544,11 +375,11 @@
         </article>
         <article class="card resource-card">
           <h3>Paper</h3>
-          <p>Coming soon.</p>
+          <p>The paper link will follow publication. Explore the <a class="contact-link" href="https://github.com/GongZhiren/LoTR/tree/main/results">task-level results</a> and <a class="contact-link" href="https://github.com/GongZhiren/LoTR/blob/main/REPRODUCIBILITY.md">reproduction guide</a>.</p>
         </article>
         <article class="card resource-card">
           <h3>Code</h3>
-          <p>Reference implementation: readout extraction, artifact compilation, and online routing.
+          <p>Training and evaluation code, configurations and pretrained controllers for five backbones.
             <a class="contact-link" href="https://github.com/GongZhiren/LoTR" target="_blank" rel="noreferrer">GitHub →</a></p>
         </article>
         <article class="card resource-card">
@@ -558,7 +389,7 @@
       </div>
       <article class="card contact-card">
         <h3>Contact</h3>
-        <p>For questions or collaborations, contact <a class="contact-link" href="mailto:zhiren001@e.ntu.edu.sg">zhiren001@e.ntu.edu.sg</a>.</p>
+        <p>Corresponding author · <a class="contact-link" href="mailto:zhiren001@e.ntu.edu.sg">Zhiren Gong</a></p>
       </article>
     </section>
   </main>
@@ -590,20 +421,17 @@
       {n:'State 5',  c:[224,164,59]},
       {n:'State 6',  c:[229,115,155]}
     ];
-    /* deterministic per-state templates: each state favours a distinct blob of heads */
-    function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-    var rnd=mulberry(42);
-    var TPL=STATES.map(function(_,k){
-      var cr=rnd()*(ROWS-1), cc=rnd()*(COLS-1), s=0.9+rnd()*1.3, arr=[];
-      for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
-        var d=Math.hypot(r-cr,(c-cc)*0.7);
-        var v=Math.exp(-(d*d)/(2*s*s))*(0.75+0.5*rnd());
-        arr.push(Math.min(1,v));
-      }
-      return arr;
-    });
+    // Bundled Llama 8B templates, layers 29–32 and heads 1–10 (one-based).
+    var TPL = [
+      [0.239509, 0.164921, 0.316341, 0.993218, 0.973581, 0.414998, 0.991432, 0.740087, 0.971466, 0.971108, 0.775957, 0.905872, 0.379891, 0.797899, 0.2316, 0.989142, 0.790249, 0.911172, 0.994901, 0.948173, 0.996865, 0.957378, 0.975349, 0.986942, 0.364636, 0.8117, 0.691744, 0.9332, 0.995175, 0.989457, 0.992423, 0.996868, 0.180877, 0.989206, 0.991792, 0.653274, 0.99302, 0.975047, 0.982689, 0.895112],
+      [0.994532, 0.152647, 0.893803, 0.993222, 0.989447, 0.501562, 0.99074, 0.943997, 0.974415, 0.382773, 0.803792, 0.989942, 0.323755, 0.771959, 0.831503, 0.994718, 0.558813, 0.988905, 0.648222, 0.832344, 0.995059, 0.995259, 0.95892, 0.981675, 0.246359, 0.655524, 0.833122, 0.974395, 0.996115, 0.984974, 0.9905, 0.987578, 0.221758, 0.447155, 0.99307, 0.492112, 0.992399, 0.71698, 0.943307, 0.946805],
+      [0.289598, 0.131629, 0.201961, 0.987264, 0.975312, 0.526632, 0.991456, 0.718733, 0.976321, 0.933167, 0.996988, 0.867199, 0.540106, 0.236058, 0.310489, 0.989935, 0.632728, 0.991089, 0.985455, 0.824138, 0.996459, 0.937763, 0.981369, 0.992459, 0.261271, 0.751319, 0.796511, 0.939617, 0.98002, 0.988703, 0.992074, 0.995497, 0.170084, 0.9839, 0.992404, 0.657443, 0.990945, 0.995389, 0.913624, 0.925933],
+      [0.738369, 0.171896, 0.263289, 0.993569, 0.978469, 0.459096, 0.991713, 0.864142, 0.975832, 0.722447, 0.991343, 0.990499, 0.607166, 0.305607, 0.480371, 0.992583, 0.719726, 0.978433, 0.91295, 0.84459, 0.9958, 0.984667, 0.973343, 0.9891, 0.318616, 0.672685, 0.894575, 0.94524, 0.985635, 0.986243, 0.991894, 0.995762, 0.187136, 0.925649, 0.991537, 0.611916, 0.991211, 0.987056, 0.956052, 0.874205],
+      [0.792975, 0.143322, 0.737517, 0.99293, 0.965135, 0.574238, 0.99188, 0.963596, 0.984547, 0.450074, 0.989737, 0.991721, 0.378386, 0.313943, 0.724529, 0.995742, 0.688483, 0.985156, 0.714886, 0.803088, 0.995053, 0.993879, 0.967314, 0.985593, 0.278863, 0.810426, 0.87482, 0.965273, 0.996422, 0.986637, 0.991804, 0.987469, 0.23393, 0.597233, 0.99209, 0.556348, 0.991169, 0.519854, 0.919713, 0.909595],
+      [0.398955, 0.138021, 0.834742, 0.99451, 0.955331, 0.543239, 0.990154, 0.973359, 0.984787, 0.583443, 0.989803, 0.98831, 0.627731, 0.422433, 0.73807, 0.992671, 0.688639, 0.98692, 0.792503, 0.790092, 0.995797, 0.988895, 0.954232, 0.976418, 0.270478, 0.818552, 0.94874, 0.9589, 0.996656, 0.985207, 0.991775, 0.987081, 0.232125, 0.540537, 0.992901, 0.510394, 0.991059, 0.736648, 0.939964, 0.795712]
+    ];
     var EX=[
-      {q:'A 5-pack is $20, a single is $5 — cheapest way to get 8?',
+      {q:'A 5-pack costs $20 and a single bottle costs $5. What is the cheapest way to buy exactly 8 bottles?',
        steps:[
         ['Goal: 8 bottles at the lowest total cost.',           [.70,.15,.08,.04,.02,.01]],
         ['One 5-pack covers 5 of them for $20.',                [.12,.50,.07,.29,.01,.01]],
@@ -624,34 +452,42 @@
       row.innerHTML='<span class="lab" style="color:rgb('+s.c.join(',')+')">'+s.n+'</span><span class="llv-track"><i style="background:rgb('+s.c.join(',')+')"></i></span>';
       stEl.appendChild(row); return row.querySelector('i');});
     var cells=[]; for(var i=0;i<N;i++){var c=document.createElement('div'); c.className='llv-cell'; grid.appendChild(c); cells.push(c);}
-    // fixed "one-size-fits-all" pathway: a single static gate (mean of templates), muted — never re-blends
     var fixed=document.getElementById('llvFixed');
-    if(fixed){ for(var fn=0;fn<N;fn++){var fc=document.createElement('div'); fc.className='llv-cell';
-      var m=0; for(var fk=0;fk<STATES.length;fk++) m+=TPL[fk][fn]; m/=STATES.length;
-      fc.style.background='rgba(150,167,187,'+(0.14+m*0.5).toFixed(3)+')'; fixed.appendChild(fc); } }
+    for(var fn=0;fn<N;fn++){
+      var fc=document.createElement('div');
+      fc.className='llv-cell';
+      fc.title='Identity scale 1.00';
+      fixed.appendChild(fc);
+    }
     function render(i){
       var q=ex.steps[i][1];
       chipEls.forEach(function(d,k){d.classList.toggle('on',k<=i); d.classList.toggle('cur',k===i);});
       barEls.forEach(function(b,k){b.style.width=Math.round(q[k]*100)+'%';});
       for(var n=0;n<N;n++){
-        var R=0,G=0,B=0,w=0,inten=0;
-        for(var k=0;k<STATES.length;k++){var g=q[k]*TPL[k][n]; inten+=g; R+=g*STATES[k].c[0]; G+=g*STATES[k].c[1]; B+=g*STATES[k].c[2]; w+=g;}
-        inten=Math.min(1,inten);
-        if(w>1e-4){R/=w;G/=w;B/=w;}
-        cells[n].style.background='rgba('+Math.round(R)+','+Math.round(G)+','+Math.round(B)+','+(0.12+0.85*inten).toFixed(3)+')';
+        var scale=0;
+        for(var k=0;k<STATES.length;k++) scale+=q[k]*TPL[k][n];
+        scale=Math.min(1,Math.max(0,scale));
+        cells[n].style.background='rgba(31,97,173,'+(0.08+0.92*(1-scale)).toFixed(3)+')';
+        cells[n].title='Layer '+(29+Math.floor(n/COLS))+' · Head '+(1+n%COLS)+' · Scale '+scale.toFixed(3);
       }
       stepEl.textContent='step '+(i+1)+(i===ex.steps.length-1?' · answer':'');
     }
-    if(reduce){render(ex.steps.length-1); return;}
-    var i=0, timer=null;
-    function tick(){ render(i); i++; if(i<ex.steps.length){timer=setTimeout(tick,2100);} else {timer=setTimeout(function(){i=0;tick();},3400);} }
-    /* start when scrolled into view */
-    var started=false;
-    function start(){ if(started)return; started=true; tick(); }
+    var i=0, timer=null, play=!reduce, visible=false;
+    var toggle=document.getElementById('llvToggle');
+    function tick(){ i=(i+1)%ex.steps.length; render(i); schedule(); }
+    function schedule(){
+      clearTimeout(timer);
+      toggle.textContent=play?'Pause':'Play';
+      if(play && visible) timer=setTimeout(tick,i===ex.steps.length-1 ? 3400 : 2300);
+    }
+    toggle.addEventListener('click',function(){play=!play;schedule();});
+    document.getElementById('llvNext').addEventListener('click',function(){play=false;tick();});
+    render(0);
     if('IntersectionObserver' in window){
-      var io=new IntersectionObserver(function(e){e.forEach(function(en){if(en.isIntersecting){start();io.disconnect();}});},{threshold:.3});
+      var io=new IntersectionObserver(function(entries){visible=entries[0].isIntersecting;schedule();});
       io.observe(document.querySelector('.llv'));
-    } else start();
+    } else visible=true;
+    schedule();
   })();
   </script>
   <script src="./script.js"></script>

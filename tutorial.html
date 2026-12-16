@@ -7,13 +7,13 @@
   <meta name="description" content="A narrated, subtitled video tutorial on LoTR (Logic-of-Thought Routing): the problem, the idea, the method, and the results — built from the paper.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <style>
     .tut-hero { padding: 30px 0 8px; }
     .tut-hero .pill { margin-bottom: 12px; }
     .tut-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; margin-top: 16px; }
-    .video-card { padding: 12px; }
+    .video-card { margin: 0; min-width: 0; padding: 10px; }
     .video-card video { width: 100%; height: auto; display: block; border-radius: 12px; background: #0b1b30; }
     .chapters { position: sticky; top: 84px; }
     .chapters h3 { color: #1f4f79; font-family: Manrope, Inter, sans-serif; }
@@ -38,7 +38,9 @@
     .res b { color: #12365f; font-size: 1.02rem; }
     .res span { color: #5f7d9f; font-size: 0.86rem; }
     @media (max-width: 900px){ .tut-grid { grid-template-columns: 1fr; } .chapters { position: static; } .takeaways { grid-template-columns: 1fr; } .res-links { grid-template-columns: 1fr; } }
-  </style>
+    .video-card video::cue { font-size: 85%; }
+    .chapters, .takeaways > *, .tut-grid > * { min-width: 0; }
+    </style>
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -56,7 +58,7 @@
 
   <main id="top">
     <section class="container section tut-hero">
-      <span class="pill">Video tutorial · about 3 minutes · narrated &amp; subtitled</span>
+      <span class="pill">Video tutorial · 2 min 50 sec · narrated &amp; subtitled</span>
       <h1>A guided tour of LoTR</h1>
       <p class="subtitle">The problem, the idea, the method, and the results — an animated walkthrough of
         Logic-of-Thought Routing, built from the paper.</p>
@@ -74,20 +76,20 @@
         <aside class="card chapters">
           <h3>Chapters</h3>
           <ul>
-            <li><button data-t="0"><span>0:00</span> Introduction</button></li>
-            <li><button data-t="17"><span>0:17</span> I · External reasoning strategies</button></li>
-            <li><button data-t="30"><span>0:30</span> The fixed internal pathway</button></li>
-            <li><button data-t="46"><span>0:46</span> II · Logic states</button></li>
-            <li><button data-t="65"><span>1:05</span> States ↔ head pathways</button></li>
-            <li><button data-t="75"><span>1:15</span> III · Offline logic modeling</button></li>
-            <li><button data-t="93"><span>1:33</span> Online plug-in routing</button></li>
-            <li><button data-t="109"><span>1:49</span> IV · Does it work?</button></li>
-            <li><button data-t="127"><span>2:07</span> Almost-free efficiency</button></li>
-            <li><button data-t="139"><span>2:19</span> Transfer &amp; baselines</button></li>
-            <li><button data-t="150"><span>2:30</span> V · Why it works</button></li>
-            <li><button data-t="161"><span>2:41</span> Takeaway</button></li>
+            <li><button data-t="0.0"><span>0:00</span> Logic-of-Thought Routing</button></li>
+            <li><button data-t="15.997"><span>0:16</span> External reasoning strategies</button></li>
+            <li><button data-t="26.935"><span>0:27</span> What changes between steps?</button></li>
+            <li><button data-t="40.676"><span>0:41</span> Recurring logic states</button></li>
+            <li><button data-t="54.247"><span>0:54</span> Attention-head templates</button></li>
+            <li><button data-t="61.771"><span>1:02</span> Offline compilation</button></li>
+            <li><button data-t="77.176"><span>1:17</span> Routing during generation</button></li>
+            <li><button data-t="93.243"><span>1:33</span> Eight tasks and eight procedures</button></li>
+            <li><button data-t="118.461"><span>1:58</span> The decoding budget</button></li>
+            <li><button data-t="129.868"><span>2:10</span> Four more backbones</button></li>
+            <li><button data-t="141.232"><span>2:21</span> Why use multiple states?</button></li>
+            <li><button data-t="152.233"><span>2:32</span> Takeaway</button></li>
           </ul>
-          <p class="chap-note">Captions are on by default; the audio is a synthesized narration. Download:
+          <p class="chap-note">English captions are on by default. The narration uses a synthesized voice.<br>Download
             <a href="./assets/tutorial.mp4">MP4</a> · <a href="./assets/tutorial.srt">SRT</a></p>
         </aside>
       </div>
@@ -98,19 +100,15 @@
       <div class="takeaways">
         <article class="card tk">
           <div class="tk-n">1</div>
-          <p><b>Why external scaffolds aren't enough.</b> Chain-of-thought, self-consistency and search
-            improve the outer procedure, but never check whether the model's internal pathway matches the
-            logic each step needs.</p>
+          <p><b>The question.</b> As a model moves from planning to calculation, which attention heads should it emphasize?</p>
         </article>
         <article class="card tk">
           <div class="tk-n">2</div>
-          <p><b>How LoTR routes logic.</b> A compact basis of recurring logic states, per-layer probes that
-            read the current state, and cached head-templates that are softly blended into a gate matrix — online.</p>
+          <p><b>The controller.</b> Layer-wise probes read the prefix and blend cached head templates for the next reasoning step.</p>
         </article>
         <article class="card tk">
           <div class="tk-n">3</div>
-          <p><b>That it works and stays cheap.</b> +2.66 points (+5.37% relative) on the Llama 8×8 study — helping or
-            tying 51 of 64 cells — with only +0.15% completion tokens, and positive transfer to Qwen2.5-14B and Mixtral-8×7B.</p>
+          <p><b>The evidence.</b> LoTR raises the Llama 8B mean score by 5.11% with 0.12% fewer completion tokens. Four more backbones improve on average on a shared 800-question evaluation.</p>
         </article>
       </div>
     </section>
@@ -119,7 +117,7 @@
       <h2>Keep exploring</h2>
       <div class="res-links">
         <a class="card res" href="./index.html"><b>Full project page →</b><span>interactive figures, tables and analysis</span></a>
-        <a class="card res" href="https://github.com/GongZhiren/LoTR" target="_blank" rel="noreferrer"><b>Code and artifacts →</b><span>implementation and reproduction guide</span></a>
+        <a class="card res" href="https://github.com/GongZhiren/LoTR" target="_blank" rel="noreferrer"><b>Code and artifacts →</b><span>training, evaluation and reproduction guide</span></a>
       </div>
     </section>
   </main>
@@ -138,7 +136,7 @@
     }));
     v.addEventListener('timeupdate', () => {
       let cur = null;
-      for (const b of btns) { if (v.currentTime + 0.25 >= +b.dataset.t) cur = b; }
+      for (const b of btns) { if (v.currentTime + 0.01 >= +b.dataset.t) cur = b; }
       btns.forEach(b => b.classList.toggle('on', b === cur));
     });
   </script>

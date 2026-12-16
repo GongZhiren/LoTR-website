@@ -442,3 +442,34 @@ ul { margin: 8px 0 0; padding-left: 18px; }
   }
 }
 
+
+/* Scores and the routing illustration */
+.hero-mini-right img { max-width: 100%; }
+.wide-table.paired td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wide-table tbody th { font-weight: 600; }
+.table-scroll { max-width: 100%; }
+#results article, #results .result-panel, .section > *, .llv-body > * { min-width: 0; }
+#results details { margin: 16px 0; }
+#results summary { cursor: pointer; font-weight: 600; color: #1f5b76; }
+.llv-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+.llv-controls button { background: #ebf5fe; color: #1f537e; font: 600 13px Inter, sans-serif; border: 1px solid #b5cee4; border-radius: 18px; padding: 7px 16px; cursor: pointer; }
+.llv-controls button:hover { background: #d8edff; }
+@media (max-width: 700px) {
+  .hero-bottom .hero-mini-right img { height: auto; }
+  .wide-table.compact { min-width: 450px; }
+  .wide-table.compact th, .wide-table.compact td { font-size: 0.8rem; padding: 7px; }
+}
+
+.topbar nav a { white-space: nowrap; }
+@media (max-width: 700px) {
+  #results article:nth-of-type(1) table.compact,
+  #results article:nth-of-type(2) > .table-scroll table.compact,
+  #efficiency table.compact { min-width: 0; }
+  #results .wide-table:not(.paired) th, #results .wide-table:not(.paired) td,
+  #efficiency .wide-table th, #efficiency .wide-table td { padding: 6px 4px; font-size: 0.74rem; }
+  #results details table.compact { min-width: 630px; }
+}
+@media (max-width: 400px) {
+  #results .wide-table:not(.paired) th, #results .wide-table:not(.paired) td,
+  #efficiency .wide-table th, #efficiency .wide-table td { padding: 6px 3px; font-size: 0.69rem; }
+}

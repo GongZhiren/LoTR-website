@@ -1,76 +1,217 @@
 1
-00:00:00,400 --> 00:00:09,568
-Let's understand LoTR — Logic-of-Thought Routing — a plug-and-play way to make language models reason better, with frozen weights and no fine-tuning.
+00:00:00,400 --> 00:00:02,416
+Imagine solving a word problem.
 
 2
-00:00:09,748 --> 00:00:16,708
-The shift: don't just tell the model how to reason on the outside — route each step through the internal pathway its logic needs.
+00:00:02,416 --> 00:00:06,651
+First you decide what to count. Then you
+calculate the answer.
 
 3
-00:00:17,128 --> 00:00:29,848
-Modern reasoning leans on external strategies — chain-of-thought, plan-and-solve, self-refine, self-consistency, best-of-N, constrained beam, tree search. They all prescribe how the model should reason.
+00:00:06,831 --> 00:00:11,939
+Could a language model use a different mix
+of attention heads for each step?
 
 4
-00:00:30,268 --> 00:00:39,700
-But whatever strategy you prescribe, the model runs it through the same fixed internal pathway — never checking if that pathway matches the logic the strategy induced.
+00:00:11,939 --> 00:00:15,577
+That’s the idea behind LoTR, or Logic-of-
+Thought Routing.
 
 5
-00:00:39,880 --> 00:00:46,144
-So part of the benefit is lost — a strong procedure run by a static interior that never adapts.
+00:00:15,997 --> 00:00:19,642
+Chain-of-thought asks the model to reason
+step by step.
 
 6
-00:00:46,564 --> 00:00:57,028
-LoTR's observation: reasoning isn't uniform inside. Different steps put the model into different logic states — recurring internal execution regimes.
+00:00:19,642 --> 00:00:22,495
+Self-Refine asks it to revise a draft.
 
 7
-00:00:57,208 --> 00:01:05,392
-And every state recurs across many paradigms — logic is a shared internal basis, not a by-product of one strategy.
+00:00:22,495 --> 00:00:26,515
+Self-Consistency samples several answers
+and takes a vote.
 
 8
-00:01:05,812 --> 00:01:14,668
-Each logic state couples to a distinct set of attention heads — a stable pathway template. Read the state, and you know which heads carry the next step.
+00:00:26,935 --> 00:00:29,776
+Each strategy guides what the model does
+next.
 
 9
-00:01:15,088 --> 00:01:24,544
-Offline, LoTR pools step readouts across paradigms into six logic states, and a light linear probe learns to read the current state at each layer.
+00:00:29,776 --> 00:00:32,031
+But none explicitly tells it which
 
 10
-00:01:24,724 --> 00:01:33,244
-Then, with the model frozen, it gradient-tunes one head-gate template per state — raising the likelihood of correct steps against incorrect ones.
+00:00:32,031 --> 00:00:34,551
+attention heads to emphasize along the
+way.
 
 11
-00:01:33,664 --> 00:01:43,216
-Online, it's a simple plug-in. At each sentence boundary, the probe infers the state mixture and blends the cached templates into soft gates over attention heads.
+00:00:34,731 --> 00:00:37,358
+LoTR uses the model’s own activations to
 
 12
-00:01:43,396 --> 00:01:49,420
-The prompt and search stay untouched — only the internal pathway adapts, step by step.
+00:00:37,358 --> 00:00:40,256
+make that choice as the answer unfolds.
 
 13
-00:01:49,840 --> 00:02:01,120
-Does it work? On eight benchmarks by eight paradigms, LoTR lifts the average by two-point-seven points — a five-point-four percent relative gain — and every benchmark improves.
+00:00:40,676 --> 00:00:44,885
+First we look for patterns that recur
+across reasoning strategies.
 
 14
-00:02:01,300 --> 00:02:07,324
-It helps or ties in fifty-one of sixty-four cells — across every paradigm tested.
+00:00:44,885 --> 00:00:47,225
+We call these patterns logic states.
 
 15
-00:02:07,744 --> 00:02:18,880
-And it's almost free: no extra samples or search calls — total decoding tokens shift by just zero-point-one-five percent. The gain is from routing, not a bigger budget.
+00:00:47,405 --> 00:00:50,639
+For example, the same state can appear
+when a model
 
 16
-00:02:19,300 --> 00:02:30,124
-It transfers, too — plus two-point-one points on a fourteen-billion model, nearly a point on a mixture-of-experts model — and beats the mean of four intervention baselines on every backbone.
+00:00:50,639 --> 00:00:53,827
+sets up a calculation in a plan or in a
+revision.
 
 17
-00:02:30,544 --> 00:02:40,840
-Why? Collapse the six states into one and the gain disappears — and fixed, state-blind steering baselines trail it too. It's the logic-indexed routing doing the work.
+00:00:54,247 --> 00:00:58,079
+Each state has a learned template. Darker
+squares show where
 
 18
-00:02:41,260 --> 00:02:48,940
-The takeaway is a change of control: don't only prescribe how to reason — match the internal pathway to the logic each step needs.
+00:00:58,079 --> 00:01:01,351
+the template reduces a head’s contribution
+more strongly.
 
 19
-00:02:49,120 --> 00:02:59,392
-LoTR reads the state, routes the right heads, and plugs into existing reasoning paradigms — frozen, cheap, adaptive. Route the pathway to the logic.
+00:01:01,771 --> 00:01:05,661
+We build a controller offline. For Llama,
+we group sentence
 
+20
+00:01:05,661 --> 00:01:09,856
+readouts into six states and train small
+probes to recognize them.
+
+21
+00:01:10,036 --> 00:01:12,674
+We then fit the templates using successful
+and
+
+22
+00:01:12,674 --> 00:01:16,756
+unsuccessful examples, keeping the
+language model frozen.
+
+23
+00:01:17,176 --> 00:01:19,916
+During generation, each probe reads the
+
+24
+00:01:19,916 --> 00:01:22,254
+current prefix at a sentence boundary.
+
+25
+00:01:22,254 --> 00:01:24,629
+The state weights blend the templates into
+
+26
+00:01:24,629 --> 00:01:27,139
+a set of head scales for the next step.
+
+27
+00:01:27,319 --> 00:01:29,760
+Two prefixes can favor the same state and
+still
+
+28
+00:01:29,760 --> 00:01:32,823
+give different weights to the other
+templates.
+
+29
+00:01:33,243 --> 00:01:36,694
+On Llama 3.1 8B, we compare eight
+reasoning
+
+30
+00:01:36,694 --> 00:01:40,074
+procedures across eight benchmarks.
+
+31
+00:01:40,074 --> 00:01:44,440
+Routing raises the average score by 2.62
+points,
+
+32
+00:01:44,440 --> 00:01:47,643
+a relative gain of 5.11 percent.
+
+33
+00:01:47,823 --> 00:01:52,441
+The average improves for every procedure
+and every benchmark.
+
+34
+00:01:52,441 --> 00:01:58,041
+In 51 of the 64 comparisons, routing
+improves or ties the original score.
+
+35
+00:01:58,461 --> 00:02:03,849
+The controller needs no extra samples or
+search calls. Across all calls,
+
+36
+00:02:03,849 --> 00:02:09,448
+the average completion token count falls
+slightly, by 0.12 percent.
+
+37
+00:02:09,868 --> 00:02:14,111
+We also build a separate controller for
+each of four other backbones.
+
+38
+00:02:14,111 --> 00:02:16,629
+With three candidates per question,
+
+39
+00:02:16,629 --> 00:02:20,812
+all four improve on average across the
+same 800 questions.
+
+40
+00:02:21,232 --> 00:02:25,928
+What do multiple states add? On three
+tasks with four procedures,
+
+41
+00:02:25,928 --> 00:02:28,894
+the six-state controller outperforms a
+
+42
+00:02:28,894 --> 00:02:31,813
+single learned template by 2.84 points.
+
+43
+00:02:32,233 --> 00:02:36,396
+The key is that one controller can serve
+many reasoning strategies.
+
+44
+00:02:36,396 --> 00:02:38,820
+It adjusts how the model executes each
+
+45
+00:02:38,820 --> 00:02:41,599
+step while keeping the strategy intact.
+
+46
+00:02:41,779 --> 00:02:45,818
+To try LoTR, load a controller from the
+project repository
+
+47
+00:02:45,818 --> 00:02:48,883
+and compare the same prompt with and
+without routing.
