@@ -79,7 +79,7 @@
         <figcaption>Mean score across eight benchmarks for each reasoning strategy on Llama 3.1 8B. Identity uses the same strategy with all head scales set to one.</figcaption>
       </figure>
       <figure class="card figure-card hero-mini-right">
-        <img src="./assets/llama_tokens.png" data-full="./assets/llama_tokens.png" alt="Llama scores and completion tokens by task. With Self-Consistency, Qwen2.5 14B gains 0.16 points with 1.25% fewer tokens. The other three models gain 0.93 to 1.52 points with 2.29% to 3.19% more tokens." loading="lazy">
+        <img src="./assets/llama_tokens.png" data-full="./assets/llama_tokens.png" alt="Llama scores and completion tokens by task. Across five models, Self-Consistency gains range from 0.16 to 1.52 points. Llama 8B gains 0.83 points with 0.14% more completion tokens." loading="lazy">
         <figcaption>The left panel shows score and token changes across eight Llama 8B tasks. On the right, each point shows the Self-Consistency gain and the change in completion tokens for one backbone on the same 800 questions. Points left of the dashed line use fewer tokens.</figcaption>
       </figure>
       </div>
@@ -90,7 +90,7 @@
       </article>
       <article class="card">
         <h3>Across model families</h3>
-        <p>We compile a controller for each backbone. On the same four tasks, LoTR improves Self-Consistency in 10 of 16 model–task comparisons.</p>
+        <p>We compile a controller for each backbone. On the same four tasks, LoTR improves Self-Consistency in 13 of 20 model–task comparisons.</p>
       </article>
       </div>
     </section>
@@ -261,12 +261,13 @@
         </div>
       </article>
       <article class="card">
-        <h3>Self-Consistency across four additional backbones</h3>
-        <p>Each model draws three candidates per question with and without routing. We give equal weight to QASC, ScienceQA-text, BoolQ and DROP, using the same 200 questions per task for all four models.</p>
+        <h3>Self-Consistency across five backbones</h3>
+        <p>Each model draws three candidates per question with and without routing. We give equal weight to QASC, ScienceQA-text, BoolQ and DROP, using the same 200 questions per task for all five models.</p>
         <div class="table-scroll" tabindex="0">
           <table class="wide-table compact">
             <thead><tr><th scope="col">Backbone</th><th scope="col">Identity</th><th scope="col">LoTR</th><th scope="col">Gain (pp)</th><th scope="col">W/T/L</th><th scope="col">Token change</th></tr></thead>
             <tbody>
+            <tr><th scope="row">Llama 3.1 8B</th><td>58.58</td><td>59.41</td><td>+0.83</td><td>3/0/1</td><td>+0.14%</td></tr>
             <tr><th scope="row">Qwen2.5 14B</th><td>71.71</td><td>71.87</td><td>+0.16</td><td>3/0/1</td><td>−1.25%</td></tr>
             <tr><th scope="row">Mixtral 8×7B</th><td>47.26</td><td>48.40</td><td>+1.14</td><td>3/1/0</td><td>+2.46%</td></tr>
             <tr><th scope="row">Qwen3 32B</th><td>76.14</td><td>77.07</td><td>+0.93</td><td>2/1/1</td><td>+3.19%</td></tr>
@@ -279,6 +280,7 @@
           <table class="wide-table compact">
             <thead><tr><th scope="col">Backbone</th><th scope="col">QASC</th><th scope="col">ScienceQA-text</th><th scope="col">BoolQ</th><th scope="col">DROP</th></tr></thead>
             <tbody>
+            <tr><th scope="row">Llama 3.1 8B</th><td>69.00 → 66.50</td><td>75.50 → 77.00</td><td>75.00 → 76.50</td><td>14.81 → 17.63</td></tr>
             <tr><th scope="row">Qwen2.5 14B</th><td>80.50 → 81.50</td><td>90.00 → 90.50</td><td>80.50 → 79.00</td><td>35.86 → 36.49</td></tr>
             <tr><th scope="row">Mixtral 8×7B</th><td>41.00 → 42.50</td><td>62.00 → 62.50</td><td>77.50 → 77.50</td><td>8.56 → 11.11</td></tr>
             <tr><th scope="row">Qwen3 32B</th><td>79.50 → 82.50</td><td>88.00 → 90.50</td><td>84.50 → 84.50</td><td>52.55 → 50.78</td></tr>
