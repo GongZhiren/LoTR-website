@@ -79,8 +79,8 @@
         <figcaption>Mean score across eight benchmarks for each reasoning strategy on Llama 3.1 8B. Identity uses the same strategy with all head scales set to one.</figcaption>
       </figure>
       <figure class="card figure-card hero-mini-right">
-        <img src="./assets/llama_tokens.png" data-full="./assets/llama_tokens.png" alt="Llama scores and completion tokens by task. Over three sampling seeds, Llama 8B gains 1.92 points with 0.31% more tokens. Mixtral gains 1.29 points with 2.73% more tokens." loading="lazy">
-        <figcaption>The left panel shows score and token changes across eight Llama 8B tasks. On the right, each point shows the Self-Consistency gain and the change in completion tokens for Llama 8B or one of three larger backbones over three seeds. The results table includes the full five-model comparison.</figcaption>
+        <img src="./assets/llama_tokens.png" data-full="./assets/llama_tokens.png" alt="Score and token changes by task on Llama 8B. Controller sizes range from 2.76 to 12.17 MiB. Llama 8B, Mixtral and Llama 70B improve on three tasks each, and Qwen3 32B improves on two." loading="lazy">
+        <figcaption>The left panel shows scores and token changes on Llama 8B. On the right, each row shows controller size and the direction of the mean Self-Consistency score change on QASC, ScienceQA-text, BoolQ and DROP, in that order. <a href="#results">See all five models</a>.</figcaption>
       </figure>
       </div>
       <div class="hero-insight grid2">
@@ -108,7 +108,7 @@
       <article class="card">
         <p>Reasoning has become a primary means of improving the problem-solving capabilities of Large Language Models (LLMs), with paradigms prescribing <em>external reasoning strategies</em> such as step-by-step, iterative revision, and search-and-sampling. However, while these paradigms guide how the model reasons, they rarely consider whether the model's <em>internal computation pathway</em> matches the evolving logic of each reasoning step.</p>
         <p>We propose <em>Logic-of-Thought Routing</em> (LoTR), a lightweight plug-and-play reasoning module that strengthens existing reasoning paradigms through logic-conditioned internal pathway routing. Concretely, LoTR identifies dynamic logic states from the model's internal information transfer, couples them with attention-head pathway patterns offline, and uses a linear probe to infer the current logic-state mixture during reasoning. LoTR mixes cached patterns so the frozen model can adapt its pathway to each step of the prescribed strategy without a separate routing call.</p>
-        <p>We evaluate LoTR across 5 backbones, 10 benchmarks, and 8 reasoning paradigms. On Llama-3.1-8B, LoTR improves the mean score by 5.11% with 0.12% fewer completion tokens on average. Gains extend to three of four other backbones, including dense and mixture-of-experts models up to 70B.</p>
+        <p>We evaluate LoTR across 5 backbones, 10 benchmarks, and 8 reasoning paradigms. On Llama-3.1-8B, LoTR improves the mean score by 5.11% with 0.12% fewer completion tokens on average. On four shared tasks, LoTR improves the mean score on three of four other backbones up to 70B.</p>
       </article>
     </section>
 
@@ -293,6 +293,10 @@
           <p>On 14B, split Identity votes account for 40 of the 57 corrections and 46 of the 67 losses. Tracking both directions on development data helps distinguish useful updates from changes that disrupt a correct decision. <a class="contact-link" href="https://github.com/GongZhiren/LoTR/blob/main/results/shared_votes.csv">Paired decisions for all five models</a></p>
         </details>
         <p><a class="contact-link" href="https://github.com/GongZhiren/LoTR/blob/main/REPRODUCIBILITY.md#shared-questions-across-backbones">Reproduce the shared comparison →</a></p>
+        <details>
+          <summary>What changes when we extend the science question sets?</summary>
+          <p>We add 100 questions each to QASC and ScienceQA-text at the same three sampling seeds. Qwen3 32B gains 1.06 points on average across the two science tasks. Its four-task mean changes by −0.23 points on the extended set. Llama 70B gains 0.45 points across all four tasks. <a href="https://github.com/GongZhiren/LoTR/blob/main/REPRODUCIBILITY.md#larger-backbones">Reproduce the 1,000-question comparison</a>.</p>
+        </details>
       </article>
       <article class="card">
         <h3>Explore the Llama 8B results</h3>
